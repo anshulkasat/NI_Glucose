@@ -1,0 +1,28 @@
+# Ignore dataset/binary files larger than 100MB
+*.npy
+**/*.npy
+GlucoSense/vitaldb/dataset/cleaned_ppg_segments.npy
+GlucoSense/vitaldb/dataset/ppg_noisefiltered_segments_final_v2.npy
+GlucoSense/vitaldb/dataset/ppg_segments.npy
+
+# Python environment and cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# IDE/Editor configurations
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db

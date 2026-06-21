@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="24dp">
+
+        <!-- Brand header -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="32dp"
+            android:layout_marginBottom="32dp">
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_heart_monitor"
+                android:contentDescription="@string/cd_logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="@string/app_name"
+                android:textColor="@color/primary_container"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:letterSpacing="-0.02"
+                android:fontFamily="sans-serif" />
+        </LinearLayout>
+
+        <!-- Login Card (soft white) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="16dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="28dp"
+                app:cardBackgroundColor="@color/surface_container"
+                app:cardElevation="8dp"
+                xmlns:app="http://schemas.android.com/apk/res-auto">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="24dp"
+                    android:paddingVertical="32dp"
+                    android:gravity="center_horizontal">
+
+                    <!-- Avatar -->
+                    <FrameLayout
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:layout_marginBottom="12dp">
+
+                        <ImageView
+                            android:layout_width="80dp"
+                            android:layout_height="80dp"
+                            android:src="@drawable/bg_logo_circle"
+                            android:background="@drawable/bg_logo_circle"
+                            android:contentDescription="Profile" />
+
+                        <!-- Online indicator -->
+                        <View
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_gravity="bottom|end"
+                            android:background="@drawable/bg_logo_circle" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/login_welcome"
+                        android:textColor="@color/on_surface"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="24dp" />
+
+                    <!-- Fingerprint button -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal"
+                        android:layout_marginBottom="20dp">
+
+                        <ImageButton
+                            android:id="@+id/btn_fingerprint"
+                            android:layout_width="80dp"
+                            android:layout_height="80dp"
+                            android:background="@drawable/bg_fingerprint_btn"
+                            android:src="@android:drawable/ic_lock_idle_lock"
+                            android:contentDescription="@string/cd_fingerprint"
+                            android:scaleType="center" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/login_touch_sensor"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Divider -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="20dp"
+                        android:alpha="0.6">
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="@color/outline_variant" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="12dp"
+                            android:text="@string/login_or_use_pin"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="11sp"
+                            android:textAllCaps="true"
+                            android:letterSpacing="0.05" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="@color/outline_variant" />
+                    </LinearLayout>
+
+                    <!-- PIN inputs -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center"
+                        android:layout_marginBottom="20dp">
+
+                        <EditText
+                            android:id="@+id/pin1"
+                            android:layout_width="56dp"
+                            android:layout_height="64dp"
+                            android:layout_marginHorizontal="6dp"
+                            android:background="@drawable/bg_pin_input"
+                            android:gravity="center"
+                            android:inputType="numberPassword"
+                            android:maxLength="1"
+                            android:textSize="24sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/on_surface"
+                            android:contentDescription="Digit 1"
+                            android:imeOptions="actionNext" />
+
+                        <EditText
+                            android:id="@+id/pin2"
+                            android:layout_width="56dp"
+                            android:layout_height="64dp"
+                            android:layout_marginHorizontal="6dp"
+                            android:background="@drawable/bg_pin_input"
+                            android:gravity="center"
+                            android:inputType="numberPassword"
+                            android:maxLength="1"
+                            android:textSize="24sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/on_surface"
+                            android:contentDescription="Digit 2"
+                            android:imeOptions="actionNext" />
+
+                        <EditText
+                            android:id="@+id/pin3"
+                            android:layout_width="56dp"
+                            android:layout_height="64dp"
+                            android:layout_marginHorizontal="6dp"
+                            android:background="@drawable/bg_pin_input"
+                            android:gravity="center"
+                            android:inputType="numberPassword"
+                            android:maxLength="1"
+                            android:textSize="24sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/on_surface"
+                            android:contentDescription="Digit 3"
+                            android:imeOptions="actionNext" />
+
+                        <EditText
+                            android:id="@+id/pin4"
+                            android:layout_width="56dp"
+                            android:layout_height="64dp"
+                            android:layout_marginHorizontal="6dp"
+                            android:background="@drawable/bg_pin_input"
+                            android:gravity="center"
+                            android:inputType="numberPassword"
+                            android:maxLength="1"
+                            android:textSize="24sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/on_surface"
+                            android:contentDescription="Digit 4"
+                            android:imeOptions="actionDone" />
+                    </LinearLayout>
+
+                    <!-- Remember device toggle row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="20dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/login_remember_device"
+                            android:textColor="@color/on_surface"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switch_remember"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            xmlns:app="http://schemas.android.com/apk/res-auto"
+                            app:thumbTint="@color/soft_white"
+                            app:trackTint="@color/primary_container" />
+                    </LinearLayout>
+
+                    <!-- Divider -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/outline_variant"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Different account -->
+                    <Button
+                        android:id="@+id/btn_different_account"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:text="@string/login_different_account"
+                        android:textColor="@color/primary_container"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

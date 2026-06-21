@@ -1,0 +1,170 @@
+{
+  "metrics": {
+    "note": "smoke"
+  },
+  "parameter_count": 935501,
+  "layers": [
+    {
+      "name": "ppg_input",
+      "class": "InputLayer",
+      "output_shape": null
+    },
+    {
+      "name": "conv1d",
+      "class": "Conv1D",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "conv1d_1",
+      "class": "Conv1D",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization_1",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "conv1d_2",
+      "class": "Conv1D",
+      "output_shape": null
+    },
+    {
+      "name": "tabular_input",
+      "class": "InputLayer",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization_2",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization_5",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "conv1d_3",
+      "class": "Conv1D",
+      "output_shape": null
+    },
+    {
+      "name": "dense_1",
+      "class": "Dense",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization_3",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization_6",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "conv1d_4",
+      "class": "Conv1D",
+      "output_shape": null
+    },
+    {
+      "name": "dropout_1",
+      "class": "Dropout",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization_4",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "dense_2",
+      "class": "Dense",
+      "output_shape": null
+    },
+    {
+      "name": "global_average_pooling1d",
+      "class": "GlobalAveragePooling1D",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization_7",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "dense",
+      "class": "Dense",
+      "output_shape": null
+    },
+    {
+      "name": "dropout_2",
+      "class": "Dropout",
+      "output_shape": null
+    },
+    {
+      "name": "dropout",
+      "class": "Dropout",
+      "output_shape": null
+    },
+    {
+      "name": "dense_3",
+      "class": "Dense",
+      "output_shape": null
+    },
+    {
+      "name": "fusion_concat",
+      "class": "Concatenate",
+      "output_shape": null
+    },
+    {
+      "name": "dense_4",
+      "class": "Dense",
+      "output_shape": null
+    },
+    {
+      "name": "batch_normalization_8",
+      "class": "BatchNormalization",
+      "output_shape": null
+    },
+    {
+      "name": "dropout_3",
+      "class": "Dropout",
+      "output_shape": null
+    },
+    {
+      "name": "dense_5",
+      "class": "Dense",
+      "output_shape": null
+    },
+    {
+      "name": "dropout_4",
+      "class": "Dropout",
+      "output_shape": null
+    },
+    {
+      "name": "glucose_prediction",
+      "class": "Dense",
+      "output_shape": null
+    }
+  ],
+  "worked_example": {
+    "ppg_window_shape": [
+      null,
+      10000,
+      1
+    ],
+    "tabular_shape": [
+      null,
+      35
+    ],
+    "prediction_shape": "(None, 1)"
+  }
+}

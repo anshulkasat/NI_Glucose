@@ -1,0 +1,21 @@
+{
+  "train_rows": 8,
+  "val_rows": 4,
+  "test_rows": 4,
+  "test_loss": 47.615970611572266,
+  "test_mae": 98.63291931152344,
+  "test_rmse": 99.62222290039062,
+  "test_mard": 99.97713239435568,
+  "test_r2": -377.956080303019,
+  "clarke": {
+    "zone_a": 0.0,
+    "zone_b": 0.0,
+    "zone_c": 0.0,
+    "zone_d": 100.0,
+    "zone_e": 0.0
+  },
+  "epochs_ran": 1,
+  "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+  "model_path": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\deepfusion_model\\artifacts\\models\\best_model_1782066183.keras",
+  "scaler_path": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\deepfusion_model\\artifacts\\models\\scaler_1782066192.pkl"
+}

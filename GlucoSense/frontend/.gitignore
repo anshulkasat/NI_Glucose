@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+gradle/wrapper/gradle-wrapper.jar
+*.gradle.kts
+
+# Android
+.DS_Store
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+local.properties
+
+# Build outputs
+bin/
+.settings
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.sublime-project
+*.sublime-workspace

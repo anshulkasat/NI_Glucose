@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Clinical Humanism Design System Colors (from Stitch export) -->
+
+    <!-- Core Backgrounds -->
+    <color name="dark_navy">#0D1B2A</color>
+    <color name="background">#111415</color>
+    <color name="surface_dim">#111415</color>
+    <color name="surface_container_lowest">#0C0F10</color>
+    <color name="surface_container_low">#191C1D</color>
+    <color name="surface_container">#1D2021</color>
+    <color name="surface_container_high">#282A2B</color>
+    <color name="surface_container_highest">#323536</color>
+    <color name="surface_variant">#323536</color>
+    <color name="surface_bright">#373A3B</color>
+
+    <!-- On-Surface Text Colors -->
+    <color name="on_surface">#E1E3E4</color>
+    <color name="on_surface_variant">#BBCAC0</color>
+    <color name="on_background">#E1E3E4</color>
+    <color name="inverse_surface">#E1E3E4</color>
+    <color name="inverse_on_surface">#2E3132</color>
+
+    <!-- Primary: Teal Green (safe / in-range) -->
+    <color name="primary">#53DEA7</color>
+    <color name="primary_container">#1DB985</color>
+    <color name="on_primary">#003825</color>
+    <color name="on_primary_container">#00422D</color>
+    <color name="primary_fixed">#72FBC1</color>
+    <color name="primary_fixed_dim">#53DEA7</color>
+    <color name="inverse_primary">#006C4B</color>
+
+    <!-- Secondary: Blue-Gray -->
+    <color name="secondary">#BAC8DC</color>
+    <color name="secondary_container">#3A4859</color>
+    <color name="on_secondary">#243141</color>
+    <color name="on_secondary_container">#A8B6CA</color>
+    <color name="secondary_fixed">#D6E4F9</color>
+    <color name="secondary_fixed_dim">#BAC8DC</color>
+
+    <!-- Tertiary: Amber (warning) -->
+    <color name="tertiary">#FFB955</color>
+    <color name="tertiary_container">#DF9304</color>
+    <color name="on_tertiary">#452B00</color>
+    <color name="on_tertiary_container">#513300</color>
+    <color name="tertiary_fixed">#FFDDB4</color>
+    <color name="tertiary_fixed_dim">#FFB955</color>
+
+    <!-- Error: Red (urgent alerts) -->
+    <color name="error">#FFB4AB</color>
+    <color name="error_container">#93000A</color>
+    <color name="on_error">#690005</color>
+    <color name="on_error_container">#FFDAD6</color>
+
+    <!-- Outlines / Dividers -->
+    <color name="outline">#86948B</color>
+    <color name="outline_variant">#3D4A42</color>
+    <color name="surface_tint">#53DEA7</color>
+
+    <!-- Login card colors -->
+    <!-- Login card colors -->
+    <color name="soft_white">#F8F9FA</color>
+    <color name="input_bg">#282A2B</color>
+    <color name="dark_navy_text">#0D1B2A</color>
+    <color name="secondary_text">#3A4859</color>
+
+    <!-- Chart Zone Colors -->
+    <color name="zone_hypo">#1AFFB4AB</color>
+    <color name="zone_target">#0D53DEA7</color>
+    <color name="zone_hyper">#1AFFB955</color>
+
+    <!-- Transparent -->
+    <color name="transparent">#00000000</color>
+</resources>

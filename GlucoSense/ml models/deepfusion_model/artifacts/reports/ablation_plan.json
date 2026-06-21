@@ -1,0 +1,15 @@
+{
+  "feature_groups": [
+    "demographics",
+    "hr_stats",
+    "spo2_stats",
+    "temp_stats",
+    "quality_metrics",
+    "rhythm_consistency",
+    "hrv_metrics",
+    "wave_morphology",
+    "estimated_vitals"
+  ],
+  "smoke_test": true,
+  "estimated_model_fits": 2
+}

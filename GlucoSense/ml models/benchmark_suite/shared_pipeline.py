@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from deepfusion_model.config import DATASET_CSV, DATASET_NPY, DEFAULT_CONFIG, SPLIT_DIR
+from deepfusion_model.data_pipeline import (
+    collect_preview_window_arrays,
+    compute_sample_weights,
+    count_window_samples,
+    load_and_validate,
+    prepare_tabular_data,
+    set_all_seeds,
+    split_rows_by_case,
+)
+
+
+@dataclass(frozen=True)
+class SharedBenchmarkData:
+    ppg: np.ndarray
+    feature_df: Any
+    target: np.ndarray
+    weights: np.ndarray
+    cleaned_df: Any
+    train_rows: np.ndarray
+    val_rows: np.ndarray
+    test_rows: np.ndarray
+    split_manifest_path: Path
+    feature_columns: list[str]
+
+
+def load_shared_data() -> SharedBenchmarkData:
+    set_all_seeds(int(DEFAULT_CONFIG["random_seed"]))
+    ppg, df = load_and_validate(DATASET_NPY, DATASET_CSV)
+    feature_df, target, cleaned_df = prepare_tabular_data(df)
+    weights = compute_sample_weights(df)
+    train_rows, val_rows, test_rows, manifest = split_rows_by_case(
+        cleaned_df,
+        DEFAULT_CONFIG["val_split"],
+        DEFAULT_CONFIG["test_split"],
+        seed=int(DEFAULT_CONFIG["random_seed"]),
+    )
+    SPLIT_DIR.mkdir(parents=True, exist_ok=True)
+    split_manifest_path = SPLIT_DIR / "case_split_manifest.json"
+    split_manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return SharedBenchmarkData(
+        ppg=ppg,
+        feature_df=feature_df,
+        target=target,
+        weights=weights,
+        cleaned_df=cleaned_df,
+        train_rows=train_rows,
+        val_rows=val_rows,
+        test_rows=test_rows,
+        split_manifest_path=split_manifest_path,
+        feature_columns=list(feature_df.columns),
+    )
+
+
+def shared_window_counts(data: SharedBenchmarkData) -> dict[str, int]:
+    return {
+        "train_windows": count_window_samples(
+            data.ppg, data.train_rows, DEFAULT_CONFIG["window_size"], DEFAULT_CONFIG["step"]
+        ),
+        "val_windows": count_window_samples(
+            data.ppg, data.val_rows, DEFAULT_CONFIG["window_size"], DEFAULT_CONFIG["step"]
+        ),
+        "test_windows": count_window_samples(
+            data.ppg, data.test_rows, DEFAULT_CONFIG["window_size"], DEFAULT_CONFIG["step"]
+        ),
+    }
+
+
+def shared_preview(data: SharedBenchmarkData, row_indices: np.ndarray, max_windows: int = 64):
+    scaler_frame = data.feature_df.iloc[data.train_rows]
+    from deepfusion_model.data_pipeline import fit_scaler
+
+    scaler = fit_scaler(scaler_frame.values)
+    x_tab = scaler.transform(data.feature_df.values).astype(np.float32)
+    return collect_preview_window_arrays(
+        data.ppg,
+        x_tab,
+        data.target,
+        row_indices,
+        window_size=DEFAULT_CONFIG["window_size"],
+        step=DEFAULT_CONFIG["step"],
+        max_windows=max_windows,
+    )
