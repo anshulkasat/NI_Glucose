@@ -58,7 +58,20 @@ def _fit_and_eval(config: dict, smoke_test: bool = False):
         steps_per_epoch = max(1, count_window_samples(ppg, train_rows, config["window_size"], config["step"]) // max(1, config["batch_size"]))
         validation_steps = max(1, count_window_samples(ppg, val_rows, config["window_size"], config["step"]) // max(1, config["batch_size"]))
     ckpt_path = MODELS_DIR / f"best_model_{int(time.time())}.keras"
-    callbacks = [ModelCheckpoint(str(ckpt_path), monitor="val_loss", save_best_only=True), EarlyStopping(monitor="val_loss", patience=2, restore_best_weights=True), ReduceLROnPlateau(monitor="val_loss", patience=1, factor=0.5), CSVLogger(str(LOGS_DIR / "training_log.csv"))]
+    callbacks = [
+        ModelCheckpoint(str(ckpt_path), monitor="val_loss", save_best_only=True),
+        EarlyStopping(
+            monitor="val_loss",
+            patience=int(config["early_stopping_patience"]),
+            restore_best_weights=bool(config.get("early_stopping_restore_best_weights", True)),
+        ),
+        ReduceLROnPlateau(
+            monitor="val_loss",
+            patience=int(config["reduce_lr_on_plateau_patience"]),
+            factor=0.5,
+        ),
+        CSVLogger(str(LOGS_DIR / "training_log.csv")),
+    ]
     train_start = time.perf_counter()
     history = model.fit(train_ds, validation_data=val_ds, epochs=epochs, steps_per_epoch=steps_per_epoch, validation_steps=validation_steps, callbacks=callbacks, verbose=0)
     train_wall_sec = time.perf_counter() - train_start
@@ -89,7 +102,7 @@ def _fit_and_eval(config: dict, smoke_test: bool = False):
             quality = np.asarray(quality[: len(mc_std)], dtype=float)
         else:
             quality = np.array([])
-        corr = float(np.corrcoef(mc_std, quality)[0, 1]) if len(quality) and np.std(quality) > 0 and np.std(mc_std) > 0 else np.nan
+        corr = float(np.corrcoef(mc_std, quality)[0, 1]) if len(quality) and np.std(quality) > 0 and np.std(mc_std) > 0 else 0.0
         uncertainty = {
             "mc_dropout_passes": mc_passes,
             "prediction_mean": mc_mean.tolist(),
@@ -99,6 +112,7 @@ def _fit_and_eval(config: dict, smoke_test: bool = False):
     summary = {
         "train_rows": len(train_rows), "val_rows": len(val_rows), "test_rows": len(test_rows),
         "train_wall_sec": float(train_wall_sec),
+        "seconds_per_epoch": float(train_wall_sec / max(1, len(history.history.get("loss", [])))),
         "steps_per_epoch": int(steps_per_epoch),
         "test_loss": float(test_eval.get("loss", np.nan)), "test_mae": float(test_eval.get("mae", np.nan)), "test_rmse": float(test_eval.get("rmse", np.nan)),
         "test_mard": compute_mard(preview_y, preds) if len(preview_y) else np.nan, "test_r2": compute_r2(preview_y, preds) if len(preview_y) else np.nan,
