@@ -20,29 +20,43 @@ def _stack_tab_wave_tabular(data):
     return np.hstack([data.feature_tabular_train, data.feature_wave_train_flat])
 
 
-def run_random_forest(data, random_state: int = 42) -> np.ndarray:
+def _smoke_subset(X_train, y_train, max_rows: int = 200):
+    if X_train.shape[0] <= max_rows:
+        return X_train, y_train
+    return X_train[:max_rows], y_train[:max_rows]
+
+
+def run_random_forest(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     X_train = np.hstack([data.X_tabular_train, data.X_wave_train_flat])
     X_test = np.hstack([data.X_tabular_test, data.X_wave_test_flat])
+    if smoke_test:
+        X_train, y_train = _smoke_subset(X_train, data.y_train, max_rows=128)
+    else:
+        y_train = data.y_train
     model = RandomForestRegressor(
-        n_estimators=500,
+        n_estimators=30 if smoke_test else 500,
         max_depth=None,
         min_samples_split=2,
         min_samples_leaf=1,
         random_state=random_state,
         n_jobs=-1,
     )
-    model.fit(X_train, data.y_train)
+    model.fit(X_train, y_train)
     return model.predict(X_test).astype("float32")
 
 
-def run_xgboost(data, random_state: int = 42) -> np.ndarray:
+def run_xgboost(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     xgb_module = importlib.import_module("xgboost")
     XGBRegressor = getattr(xgb_module, "XGBRegressor")
     X_train = np.hstack([data.X_tabular_train, data.X_wave_train_flat])
     X_test = np.hstack([data.X_tabular_test, data.X_wave_test_flat])
+    if smoke_test:
+        X_train, y_train = _smoke_subset(X_train, data.y_train, max_rows=128)
+    else:
+        y_train = data.y_train
     model = XGBRegressor(
         objective="reg:squarederror",
-        n_estimators=600,
+        n_estimators=30 if smoke_test else 600,
         learning_rate=0.03,
         max_depth=6,
         subsample=0.9,
@@ -52,17 +66,21 @@ def run_xgboost(data, random_state: int = 42) -> np.ndarray:
         random_state=random_state,
         n_jobs=-1,
     )
-    model.fit(X_train, data.y_train)
+    model.fit(X_train, y_train)
     return model.predict(X_test).astype("float32")
 
 
-def run_lightgbm(data, random_state: int = 42) -> np.ndarray:
+def run_lightgbm(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     lgbm_module = importlib.import_module("lightgbm")
     LGBMRegressor = getattr(lgbm_module, "LGBMRegressor")
     X_train = np.hstack([data.X_tabular_train, data.X_wave_train_flat])
     X_test = np.hstack([data.X_tabular_test, data.X_wave_test_flat])
+    if smoke_test:
+        X_train, y_train = _smoke_subset(X_train, data.y_train, max_rows=128)
+    else:
+        y_train = data.y_train
     model = LGBMRegressor(
-        n_estimators=800,
+        n_estimators=30 if smoke_test else 800,
         learning_rate=0.03,
         num_leaves=64,
         subsample=0.9,
@@ -70,34 +88,42 @@ def run_lightgbm(data, random_state: int = 42) -> np.ndarray:
         random_state=random_state,
         n_jobs=-1,
     )
-    model.fit(X_train, data.y_train)
+    model.fit(X_train, y_train)
     return model.predict(X_test).astype("float32")
 
 
-def run_svr(data, random_state: int = 42) -> np.ndarray:
+def run_svr(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     X_train = np.hstack([data.X_tabular_train, data.X_wave_train_flat])
     X_test = np.hstack([data.X_tabular_test, data.X_wave_test_flat])
+    if smoke_test:
+        X_train, y_train = _smoke_subset(X_train, data.y_train, max_rows=32)
+    else:
+        y_train = data.y_train
     model = SVR(kernel="rbf", C=10.0, epsilon=0.1, gamma="scale")
-    model.fit(X_train, data.y_train)
+    model.fit(X_train, y_train)
     return model.predict(X_test).astype("float32")
 
 
-def run_mlp(data, random_state: int = 42) -> np.ndarray:
+def run_mlp(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     X_train = np.hstack([data.X_tabular_train, data.X_wave_train_flat])
     X_test = np.hstack([data.X_tabular_test, data.X_wave_test_flat])
+    if smoke_test:
+        X_train, y_train = _smoke_subset(X_train, data.y_train, max_rows=32)
+    else:
+        y_train = data.y_train
     model = MLPRegressor(
-        hidden_layer_sizes=(256, 128, 64),
+        hidden_layer_sizes=(64, 32) if smoke_test else (256, 128, 64),
         activation="relu",
         alpha=1e-4,
         batch_size=64,
         learning_rate_init=1e-3,
-        max_iter=400,
+        max_iter=40 if smoke_test else 400,
         random_state=random_state,
         early_stopping=True,
         validation_fraction=0.15,
         n_iter_no_change=20,
     )
-    model.fit(X_train, data.y_train)
+    model.fit(X_train, y_train)
     return model.predict(X_test).astype("float32")
 
 
@@ -129,7 +155,7 @@ def _build_wave_cnn(keras_module, layers_module, timesteps: int):
     return model
 
 
-def run_wave_cnn(data, random_state: int = 42) -> np.ndarray:
+def run_wave_cnn(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     tf = importlib.import_module("tensorflow")
     keras_module = importlib.import_module("tensorflow.keras")
     layers_module = importlib.import_module("tensorflow.keras.layers")
@@ -137,7 +163,8 @@ def run_wave_cnn(data, random_state: int = 42) -> np.ndarray:
     tf.keras.utils.set_random_seed(random_state)
     model = _build_wave_cnn(keras_module, layers_module, data.X_wave_train.shape[1])
     model.compile(optimizer="adam", loss="mse", metrics=["mae"])
-    model.fit(data.X_wave_train, data.y_train, epochs=10, batch_size=64, validation_split=0.2, verbose=0)
+    epochs = 1 if smoke_test else 10
+    model.fit(data.X_wave_train, data.y_train, epochs=epochs, batch_size=64, validation_split=0.2, verbose=0)
     return model.predict(data.X_wave_test, verbose=0).reshape(-1).astype("float32")
 
 
@@ -169,17 +196,18 @@ def _build_cnn_lstm(keras_module, layers_module, timesteps: int, physio_features
     return Model(inputs=[ppg_input, physio_input], outputs=final_output)
 
 
-def run_cnn_lstm(data, random_state: int = 42) -> np.ndarray:
+def run_cnn_lstm(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     tf = importlib.import_module("tensorflow")
     keras_module = importlib.import_module("tensorflow.keras")
     layers_module = importlib.import_module("tensorflow.keras.layers")
     tf.keras.utils.set_random_seed(random_state)
     model = _build_cnn_lstm(keras_module, layers_module, data.X_wave_train.shape[1], data.X_tabular_train.shape[1])
     model.compile(optimizer="adam", loss="mse", metrics=["mae"])
+    epochs = 1 if smoke_test else 20
     model.fit(
         {"ppg_input": data.X_wave_train, "physio_input": data.X_tabular_train[:, np.newaxis, :]},
         data.y_train,
-        epochs=20,
+        epochs=epochs,
         batch_size=64,
         validation_split=0.2,
         verbose=0,
@@ -220,17 +248,18 @@ def _build_cnn_attention(keras_module, layers_module, timesteps: int, tabular_di
     return Model(inputs=[wave_input, tab_input], outputs=output)
 
 
-def run_cnn_attention(data, random_state: int = 42) -> np.ndarray:
+def run_cnn_attention(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     tf = importlib.import_module("tensorflow")
     keras_module = importlib.import_module("tensorflow.keras")
     layers_module = importlib.import_module("tensorflow.keras.layers")
     tf.keras.utils.set_random_seed(random_state)
     model = _build_cnn_attention(keras_module, layers_module, data.X_wave_train.shape[1], data.X_tabular_train.shape[1])
     model.compile(optimizer="adam", loss="mse", metrics=["mae"])
+    epochs = 1 if smoke_test else 20
     model.fit(
         {"wave_input": data.X_wave_train, "tab_input": data.X_tabular_train},
         data.y_train,
-        epochs=20,
+        epochs=epochs,
         batch_size=64,
         validation_split=0.2,
         verbose=0,
@@ -239,7 +268,7 @@ def run_cnn_attention(data, random_state: int = 42) -> np.ndarray:
     return preds.reshape(-1).astype("float32")
 
 
-def run_xgboost_cnn(data, random_state: int = 42) -> np.ndarray:
+def run_xgboost_cnn(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     tf = importlib.import_module("tensorflow")
     keras_module = importlib.import_module("tensorflow.keras")
     layers_module = importlib.import_module("tensorflow.keras.layers")
@@ -250,7 +279,8 @@ def run_xgboost_cnn(data, random_state: int = 42) -> np.ndarray:
 
     cnn = _build_wave_cnn(keras_module, layers_module, data.X_wave_train.shape[1])
     cnn.compile(optimizer="adam", loss="mse", metrics=["mae"])
-    cnn.fit(data.X_wave_train, data.y_train, epochs=10, batch_size=64, validation_split=0.2, verbose=0)
+    epochs = 1 if smoke_test else 10
+    cnn.fit(data.X_wave_train, data.y_train, epochs=epochs, batch_size=64, validation_split=0.2, verbose=0)
     extractor = tf.keras.Model(cnn.input, cnn.get_layer("wave_embedding").output)
     train_embed = extractor.predict(data.X_wave_train, verbose=0)
     test_embed = extractor.predict(data.X_wave_test, verbose=0)
@@ -270,7 +300,7 @@ def run_xgboost_cnn(data, random_state: int = 42) -> np.ndarray:
     return model.predict(X_test).astype("float32")
 
 
-def run_gpr(data, random_state: int = 42) -> np.ndarray:
+def run_gpr(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
     from sklearn.gaussian_process import GaussianProcessRegressor
     from sklearn.gaussian_process.kernels import ConstantKernel, RBF, WhiteKernel
     from sklearn.preprocessing import StandardScaler
@@ -278,9 +308,13 @@ def run_gpr(data, random_state: int = 42) -> np.ndarray:
     X_train = np.hstack([data.X_tabular_train, data.X_wave_train_flat])
     X_test = np.hstack([data.X_tabular_test, data.X_wave_test_flat])
 
-    if X_train.shape[0] > 1200:
+    if smoke_test:
+        max_rows = 64
+    else:
+        max_rows = 1200
+    if X_train.shape[0] > max_rows:
         rng = np.random.default_rng(random_state)
-        keep_idx = rng.choice(X_train.shape[0], size=1200, replace=False)
+        keep_idx = rng.choice(X_train.shape[0], size=max_rows, replace=False)
         X_train = X_train[keep_idx]
         y_train = data.y_train[keep_idx]
     else:

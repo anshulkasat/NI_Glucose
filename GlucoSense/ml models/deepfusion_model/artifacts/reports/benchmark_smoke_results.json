@@ -1,0 +1,214 @@
+{
+  "smoke_test": true,
+  "shared_split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+  "shared_windowing": {
+    "window_size": 10000,
+    "step": 5000
+  },
+  "window_counts": {
+    "train_windows": 123830,
+    "val_windows": 26361,
+    "test_windows": 26187
+  },
+  "models": [
+    {
+      "model": "Random Forest",
+      "metrics": {
+        "mae": 27.89032745361328,
+        "rmse": 38.14120101928711,
+        "r2": -0.02802400049351972,
+        "mard": 23.287723657991403,
+        "zone_a": 50.83056478405316,
+        "zone_b": 41.52823920265781,
+        "zone_c": 0.0,
+        "zone_d": 7.641196013289036,
+        "zone_e": 0.0
+      },
+      "runtime_sec": 4.223,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    },
+    {
+      "model": "XGBoost",
+      "metrics": {
+        "mae": 27.067529678344727,
+        "rmse": 37.67201232910156,
+        "r2": -0.0028873221216616507,
+        "mard": 22.099226318315456,
+        "zone_a": 52.82392026578073,
+        "zone_b": 39.42414174972315,
+        "zone_c": 0.0,
+        "zone_d": 7.751937984496124,
+        "zone_e": 0.0
+      },
+      "runtime_sec": 8.002,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    },
+    {
+      "model": "LightGBM",
+      "metrics": {
+        "mae": 27.972333908081055,
+        "rmse": 37.37519454956055,
+        "r2": 0.012853775195816874,
+        "mard": 23.53239084610271,
+        "zone_a": 49.83388704318937,
+        "zone_b": 42.414174972314505,
+        "zone_c": 0.0,
+        "zone_d": 7.751937984496124,
+        "zone_e": 0.0
+      },
+      "runtime_sec": 1.181,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    },
+    {
+      "model": "SVR",
+      "metrics": {
+        "mae": 32.35908889770508,
+        "rmse": 40.35028839111328,
+        "r2": -0.15055612953202013,
+        "mard": 28.67986326786306,
+        "zone_a": 40.863787375415285,
+        "zone_b": 51.38427464008859,
+        "zone_c": 0.0,
+        "zone_d": 7.751937984496124,
+        "zone_e": 0.0
+      },
+      "runtime_sec": 4.324,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    },
+    {
+      "model": "MLP",
+      "metrics": {
+        "mae": 42.84652328491211,
+        "rmse": 56.87228775024414,
+        "r2": -1.2856827465548268,
+        "mard": 31.149016445109933,
+        "zone_a": 30.78626799557032,
+        "zone_b": 53.820598006644516,
+        "zone_c": 0.0,
+        "zone_d": 15.171650055370986,
+        "zone_e": 0.22148394241417496
+      },
+      "runtime_sec": 1.755,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    },
+    {
+      "model": "1D-CNN Waveform",
+      "metrics": {
+        "mae": 35.005985260009766,
+        "rmse": 50.056461334228516,
+        "r2": -0.7706589607542971,
+        "mard": 24.047241375554353,
+        "zone_a": 48.06201550387597,
+        "zone_b": 44.51827242524917,
+        "zone_c": 0.0,
+        "zone_d": 7.419712070874861,
+        "zone_e": 0.0
+      },
+      "runtime_sec": 92.162,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    },
+    {
+      "model": "CNN-LSTM",
+      "metrics": {
+        "mae": 26.712675094604492,
+        "rmse": 37.42750549316406,
+        "r2": 0.010088539873325142,
+        "mard": 21.471930386996803,
+        "zone_a": 53.70985603543743,
+        "zone_b": 38.538205980066444,
+        "zone_c": 0.0,
+        "zone_d": 7.751937984496124,
+        "zone_e": 0.0
+      },
+      "runtime_sec": 13.133,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    },
+    {
+      "model": "XGBoost + CNN",
+      "metrics": {
+        "mae": 24.691484451293945,
+        "rmse": 35.409542083740234,
+        "r2": 0.11395635921615888,
+        "mard": 19.63372491965893,
+        "zone_a": 60.35437430786268,
+        "zone_b": 32.11517165005537,
+        "zone_c": 0.0,
+        "zone_d": 7.530454042081949,
+        "zone_e": 0.0
+      },
+      "runtime_sec": 116.243,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    },
+    {
+      "model": "1D CNN + Attention",
+      "status": "failed",
+      "error": "Graph execution error:\n\nDetected at node StatefulPartitionedCall/functional_2_1/multi_head_attention_1/einsum/Einsum defined at (most recent call last):\n<stack traces unavailable>\nOOM when allocating tensor with shape[64,2,10000,10000] and type float on /job:localhost/replica:0/task:0/device:CPU:0 by allocator mklcpu\n\t [[{{node StatefulPartitionedCall/functional_2_1/multi_head_attention_1/einsum/Einsum}}]]\nHint: If you want to see a list of allocated tensors when OOM happens, add report_tensor_allocations_upon_oom to RunOptions for current allocation info. This isn't available when running in Eager mode.\n [Op:__inference_multi_step_on_iterator_23586]",
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      }
+    },
+    {
+      "model": "GPR",
+      "metrics": {
+        "mae": 26.56319236755371,
+        "rmse": 37.45155334472656,
+        "r2": 0.008816082494504829,
+        "mard": 21.14913104727289,
+        "zone_a": 54.04208194905869,
+        "zone_b": 38.205980066445186,
+        "zone_c": 0.0,
+        "zone_d": 7.751937984496124,
+        "zone_e": 0.0
+      },
+      "runtime_sec": 2.133,
+      "split_manifest": "C:\\Users\\anshu\\Downloads\\EL_new\\GlucoSense\\ml models\\deepfusion_model\\artifacts\\splits\\case_split_manifest.json",
+      "shared_windowing": {
+        "window_size": 10000,
+        "step": 5000
+      },
+      "status": "ok"
+    }
+  ]
+}

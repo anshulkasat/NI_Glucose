@@ -31,6 +31,14 @@ class SharedBenchmarkData:
     test_rows: np.ndarray
     split_manifest_path: Path
     feature_columns: list[str]
+    X_tabular_train: np.ndarray
+    X_tabular_test: np.ndarray
+    X_wave_train: np.ndarray
+    X_wave_test: np.ndarray
+    X_wave_train_flat: np.ndarray
+    X_wave_test_flat: np.ndarray
+    y_train: np.ndarray
+    y_test: np.ndarray
 
 
 def load_shared_data() -> SharedBenchmarkData:
@@ -47,6 +55,22 @@ def load_shared_data() -> SharedBenchmarkData:
     SPLIT_DIR.mkdir(parents=True, exist_ok=True)
     split_manifest_path = SPLIT_DIR / "case_split_manifest.json"
     split_manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    def _first_window_array(row_indices: np.ndarray) -> np.ndarray:
+        windows = []
+        for row_idx in row_indices:
+            row = np.asarray(ppg[row_idx]).reshape(-1)
+            if row.shape[0] < DEFAULT_CONFIG["window_size"]:
+                continue
+            windows.append(row[: DEFAULT_CONFIG["window_size"]].astype(np.float32).reshape(DEFAULT_CONFIG["window_size"], 1))
+        return np.asarray(windows, dtype=np.float32)
+
+    X_tabular_train = feature_df.iloc[train_rows].to_numpy(dtype=np.float32)
+    X_tabular_test = feature_df.iloc[test_rows].to_numpy(dtype=np.float32)
+    X_wave_train = _first_window_array(train_rows)
+    X_wave_test = _first_window_array(test_rows)
+    X_wave_train_flat = X_wave_train.reshape(X_wave_train.shape[0], -1) if len(X_wave_train) else np.empty((0, DEFAULT_CONFIG["window_size"]), dtype=np.float32)
+    X_wave_test_flat = X_wave_test.reshape(X_wave_test.shape[0], -1) if len(X_wave_test) else np.empty((0, DEFAULT_CONFIG["window_size"]), dtype=np.float32)
     return SharedBenchmarkData(
         ppg=ppg,
         feature_df=feature_df,
@@ -58,6 +82,14 @@ def load_shared_data() -> SharedBenchmarkData:
         test_rows=test_rows,
         split_manifest_path=split_manifest_path,
         feature_columns=list(feature_df.columns),
+        X_tabular_train=X_tabular_train,
+        X_tabular_test=X_tabular_test,
+        X_wave_train=X_wave_train,
+        X_wave_test=X_wave_test,
+        X_wave_train_flat=X_wave_train_flat,
+        X_wave_test_flat=X_wave_test_flat,
+        y_train=target[train_rows],
+        y_test=target[test_rows],
     )
 
 

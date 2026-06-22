@@ -1,15 +1,41 @@
 {
-  "feature_groups": [
-    "demographics",
-    "hr_stats",
-    "spo2_stats",
-    "temp_stats",
-    "quality_metrics",
-    "rhythm_consistency",
-    "hrv_metrics",
-    "wave_morphology",
-    "estimated_vitals"
-  ],
   "smoke_test": true,
+  "groups_ran": [
+    {
+      "group": "demographics",
+      "removed_columns": [
+        "age",
+        "sex",
+        "height_cm",
+        "weight_kg",
+        "bmi"
+      ],
+      "remaining_tabular_features": 28,
+      "train_rows": 8,
+      "val_rows": 4,
+      "test_rows": 4,
+      "epochs_ran": 1,
+      "fit_wall_sec": 14.325127899996005,
+      "prediction_count": 8,
+      "retrained": true
+    },
+    {
+      "group": "hr_stats",
+      "removed_columns": [
+        "hr_mean",
+        "hr_std",
+        "hr_min",
+        "hr_max"
+      ],
+      "remaining_tabular_features": 29,
+      "train_rows": 8,
+      "val_rows": 4,
+      "test_rows": 4,
+      "epochs_ran": 1,
+      "fit_wall_sec": 14.497437099926174,
+      "prediction_count": 8,
+      "retrained": true
+    }
+  ],
   "estimated_model_fits": 2
 }

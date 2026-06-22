@@ -39,9 +39,9 @@ def _metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     }
 
 
-def _run_one(name: str, runner: Callable, data) -> dict:
+def _run_one(name: str, runner: Callable, data, smoke_test: bool = False) -> dict:
     start = time.perf_counter()
-    preds = runner(data, random_state=int(DEFAULT_CONFIG["random_seed"]))
+    preds = runner(data, random_state=int(DEFAULT_CONFIG["random_seed"]), smoke_test=smoke_test)
     runtime = time.perf_counter() - start
     metrics = _metrics(data.y_test, preds)
     return {
@@ -86,10 +86,10 @@ def main():
         "models": [],
     }
 
-    model_runners = registry[:3] if args.smoke_test else registry
+    model_runners = registry if args.smoke_test else registry
     for name, runner in model_runners:
         try:
-            results["models"].append(_run_one(name, runner, data))
+            results["models"].append(_run_one(name, runner, data, smoke_test=bool(args.smoke_test)))
         except Exception as exc:
             results["models"].append(
                 {

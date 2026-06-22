@@ -2,7 +2,7 @@
   "metrics": {
     "note": "smoke"
   },
-  "parameter_count": 935501,
+  "parameter_count": 934981,
   "layers": [
     {
       "name": "ppg_input",
@@ -163,7 +163,7 @@
     ],
     "tabular_shape": [
       null,
-      35
+      33
     ],
     "prediction_shape": "(None, 1)"
   }
