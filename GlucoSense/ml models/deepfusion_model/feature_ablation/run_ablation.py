@@ -18,6 +18,7 @@ from deepfusion_model.data_pipeline import (
     split_rows_by_case,
 )
 from deepfusion_model.model import build_fusion_model, compile_model
+from deepfusion_model.metrics_utils import clarke_error_grid, compute_mard, compute_r2
 
 
 FEATURE_GROUPS = {
@@ -102,6 +103,18 @@ def _run_group_smoke(group_name: str, removed_cols: list[str]) -> dict:
         max_windows=8,
     )
     preds = model.predict([preview_ppg, preview_tab], verbose=0).reshape(-1) if len(preview_ppg) else np.array([])
+
+    # Compute full metric suite so ablation groups are comparable
+    if len(preview_y) and len(preds):
+        mae = float(np.mean(np.abs(preview_y - preds)))
+        rmse = float(np.sqrt(np.mean((preview_y - preds) ** 2)))
+        r2 = compute_r2(preview_y, preds)
+        mard_pct = compute_mard(preview_y, preds)
+        clarke = clarke_error_grid(preview_y, preds)
+    else:
+        mae = rmse = r2 = mard_pct = float("nan")
+        clarke = {"zone_a": 0.0, "zone_b": 0.0, "zone_c": 0.0, "zone_d": 0.0, "zone_e": 0.0}
+
     return {
         "group": group_name,
         "removed_columns": removed_cols,
@@ -109,9 +122,16 @@ def _run_group_smoke(group_name: str, removed_cols: list[str]) -> dict:
         "train_rows": int(len(train_rows)),
         "val_rows": int(len(val_rows)),
         "test_rows": int(len(test_rows)),
+        "n_test_windows": int(len(preview_y)),
         "epochs_ran": int(len(history.history.get("loss", []))),
         "fit_wall_sec": float(fit_wall_sec),
-        "prediction_count": int(len(preds)),
+        "metrics": {
+            "mae": mae,
+            "rmse": rmse,
+            "r2": r2,
+            "mard_pct": mard_pct,
+            **clarke,
+        },
         "retrained": True,
     }
 

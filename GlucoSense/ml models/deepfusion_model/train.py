@@ -78,9 +78,27 @@ def _fit_and_eval(config: dict, smoke_test: bool = False):
     eval_model = tf.keras.models.load_model(str(ckpt_path), compile=False) if ckpt_path.exists() else model
     eval_model = compile_model(eval_model, config=config)
     test_eval = eval_model.evaluate(test_ds, verbose=0, return_dict=True)
-    preview_ppg, preview_tab, preview_y = collect_preview_window_arrays(ppg, X_tab, target, test_rows, window_size=config["window_size"], step=config["step"], max_windows=32)
-    preds = eval_model.predict([preview_ppg, preview_tab], verbose=0).reshape(-1) if len(preview_ppg) else np.array([])
-    zones = clarke_error_grid(preview_y, preds) if len(preview_y) else {}
+    # Collect ALL test windows for consistent metric computation.
+    # Previously R2/MARD/Clarke used only 32 preview windows while MAE/RMSE
+    # used the full test set via model.evaluate() — this mismatch made R2/MARD/Clarke
+    # unrepresentative.  We now use a large cap (10 000) to cover the full test set.
+    all_test_ppg, all_test_tab, all_test_y = collect_preview_window_arrays(
+        ppg, X_tab, target, test_rows,
+        window_size=config["window_size"],
+        step=config["step"],
+        max_windows=10_000,
+    )
+    preds = eval_model.predict([all_test_ppg, all_test_tab], verbose=0).reshape(-1) if len(all_test_ppg) else np.array([])
+    zones = clarke_error_grid(all_test_y, preds) if len(all_test_y) else {}
+
+    # Smaller preview subset (512 windows) used only for MC-dropout uncertainty
+    # so we don't run 30 forward passes over thousands of windows.
+    preview_ppg, preview_tab, preview_y = collect_preview_window_arrays(
+        ppg, X_tab, target, test_rows,
+        window_size=config["window_size"],
+        step=config["step"],
+        max_windows=512,
+    )
     uncertainty = {}
     if config.get("mc_dropout", False) and len(preview_ppg):
         mc_passes = int(config.get("mc_dropout_passes", 30))
@@ -114,9 +132,20 @@ def _fit_and_eval(config: dict, smoke_test: bool = False):
         "train_wall_sec": float(train_wall_sec),
         "seconds_per_epoch": float(train_wall_sec / max(1, len(history.history.get("loss", [])))),
         "steps_per_epoch": int(steps_per_epoch),
-        "test_loss": float(test_eval.get("loss", np.nan)), "test_mae": float(test_eval.get("mae", np.nan)), "test_rmse": float(test_eval.get("rmse", np.nan)),
-        "test_mard": compute_mard(preview_y, preds) if len(preview_y) else np.nan, "test_r2": compute_r2(preview_y, preds) if len(preview_y) else np.nan,
-        "clarke": zones, "epochs_ran": len(history.history.get("loss", [])), "split_manifest": str(split_path),
+        # MAE and RMSE from model.evaluate() over the full test tf.data.Dataset
+        "test_loss": float(test_eval.get("loss", np.nan)),
+        "test_mae": float(test_eval.get("mae", np.nan)),
+        "test_rmse": float(test_eval.get("rmse", np.nan)),
+        # MARD, R2, Clarke computed on ALL test windows (consistent with MAE/RMSE)
+        "test_mard": compute_mard(all_test_y, preds) if len(all_test_y) else np.nan,
+        "mard_pct": compute_mard(all_test_y, preds) if len(all_test_y) else np.nan,
+        "test_r2": compute_r2(all_test_y, preds) if len(all_test_y) else np.nan,
+        "n_test_windows": int(len(all_test_y)),
+        # Trainable parameter count
+        "trainable_parameters": int(np.sum([np.prod(v.shape) for v in eval_model.trainable_weights])),
+        "clarke": zones,
+        "epochs_ran": len(history.history.get("loss", [])),
+        "split_manifest": str(split_path),
         "model_path": str(ckpt_path),
         "feature_columns": list(feature_df.columns),
     }

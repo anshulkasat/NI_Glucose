@@ -5,7 +5,6 @@ import random
 from typing import Iterator, List, Tuple
 import numpy as np
 import pandas as pd
-import tensorflow as tf
 from sklearn.preprocessing import StandardScaler
 
 REQUIRED_COLUMNS = ["caseid", "subjectid", "dt_seconds", "glucose_mgdl", "label", "age", "sex", "height_cm", "weight_kg", "bmi"]
@@ -14,7 +13,12 @@ REQUIRED_COLUMNS = ["caseid", "subjectid", "dt_seconds", "glucose_mgdl", "label"
 def set_all_seeds(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
-    tf.random.set_seed(seed)
+    try:
+        import tensorflow as tf
+
+        tf.random.set_seed(seed)
+    except ModuleNotFoundError:
+        pass
 
 
 def load_and_validate(npy_path: Path, csv_path: Path) -> Tuple[np.ndarray, pd.DataFrame]:
@@ -108,6 +112,8 @@ def _window_generator(ppg_array, feature_matrix, target, weights, row_indices, w
 
 
 def build_tf_dataset(ppg_array, feature_matrix, target, weights, row_indices, *, window_size=10000, step=5000, batch_size=32, shuffle=True):
+    import tensorflow as tf
+
     num_features = int(feature_matrix.shape[1])
     sig = ((tf.TensorSpec((window_size, 1), tf.float32), tf.TensorSpec((num_features,), tf.float32)), tf.TensorSpec((), tf.float32), tf.TensorSpec((), tf.float32))
     ds = tf.data.Dataset.from_generator(lambda: _window_generator(ppg_array, feature_matrix, target, weights, row_indices, window_size, step), output_signature=sig)
