@@ -100,6 +100,8 @@ def count_window_samples(ppg_array: np.ndarray, row_indices: np.ndarray, window_
 
 def _window_generator(ppg_array, feature_matrix, target, weights, row_indices, window_size, step):
     for row_idx in row_indices:
+        if row_idx >= len(target) or row_idx >= len(feature_matrix) or row_idx >= len(weights):
+            continue
         row = np.asarray(ppg_array[row_idx]).reshape(-1)
         max_start = row.shape[0] - window_size
         if max_start < 0:
@@ -108,7 +110,13 @@ def _window_generator(ppg_array, feature_matrix, target, weights, row_indices, w
         y_value = np.asarray(target[row_idx], dtype=np.float32)
         w_value = np.asarray(weights[row_idx], dtype=np.float32)
         for start in range(0, max_start + 1, step):
-            yield (row[start:start + window_size].astype(np.float32).reshape(window_size, 1), tab_row), y_value, w_value
+            window = row[start:start + window_size].astype(np.float32)
+            std = window.std()
+            if std > 1e-6:
+                window = (window - window.mean()) / std
+            else:
+                window = window - window.mean()
+            yield (window.reshape(window_size, 1), tab_row), y_value, w_value
 
 
 def build_tf_dataset(ppg_array, feature_matrix, target, weights, row_indices, *, window_size=10000, step=5000, batch_size=32, shuffle=True):
@@ -125,6 +133,8 @@ def build_tf_dataset(ppg_array, feature_matrix, target, weights, row_indices, *,
 def collect_preview_window_arrays(ppg_array, feature_matrix, target, row_indices, *, window_size=10000, step=5000, max_windows=512):
     ppg_windows, tab_rows, y_values = [], [], []
     for row_idx in row_indices:
+        if row_idx >= len(target) or row_idx >= len(feature_matrix):
+            continue
         row = np.asarray(ppg_array[row_idx]).reshape(-1)
         max_start = row.shape[0] - window_size
         if max_start < 0:
@@ -132,7 +142,13 @@ def collect_preview_window_arrays(ppg_array, feature_matrix, target, row_indices
         tab_row = np.asarray(feature_matrix[row_idx], dtype=np.float32)
         y_value = np.asarray(target[row_idx], dtype=np.float32)
         for start in range(0, max_start + 1, step):
-            ppg_windows.append(row[start:start + window_size].astype(np.float32).reshape(window_size, 1))
+            window = row[start:start + window_size].astype(np.float32)
+            std = window.std()
+            if std > 1e-6:
+                window = (window - window.mean()) / std
+            else:
+                window = window - window.mean()
+            ppg_windows.append(window.reshape(window_size, 1))
             tab_rows.append(tab_row)
             y_values.append(y_value)
             if len(ppg_windows) >= max_windows:
