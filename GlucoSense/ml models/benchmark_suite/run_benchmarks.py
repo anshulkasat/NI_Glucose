@@ -145,8 +145,15 @@ def main():
     }
 
     for name, runner in registry:
+        print(f"[START] {name}", flush=True)
         try:
-            results["models"].append(_run_one(name, runner, data, smoke_test=bool(args.smoke_test)))
+            model_result = _run_one(name, runner, data, smoke_test=bool(args.smoke_test))
+            results["models"].append(model_result)
+            print(
+                f"[DONE] {name} runtime_sec={model_result['runtime_sec']} "
+                f"mae={model_result['metrics']['mae']:.4f} rmse={model_result['metrics']['rmse']:.4f}",
+                flush=True,
+            )
         except Exception as exc:
             results["models"].append(
                 {
@@ -161,6 +168,7 @@ def main():
                     },
                 }
             )
+            print(f"[FAIL] {name} error={exc}", flush=True)
 
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     RESULTS_PATH.write_text(json.dumps(results, indent=2), encoding="utf-8")

@@ -228,26 +228,32 @@ def _make_early_stopping(keras_module, patience: int = 10):
 # Deep learning benchmark models
 # ---------------------------------------------------------------------------
 
-def run_wave_cnn(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
+def run_wave_cnn(data, random_state: int = 42, smoke_test: bool = False, callbacks=None) -> np.ndarray:
     tf = importlib.import_module("tensorflow")
     keras_module = importlib.import_module("tensorflow.keras")
     layers_module = importlib.import_module("tensorflow.keras.layers")
 
     tf.keras.utils.set_random_seed(random_state)
     model = _build_wave_cnn(keras_module, layers_module, data.X_wave_train.shape[1])
-    model.compile(optimizer="adam", loss="mse", metrics=["mae"])
+    model.compile(
+        optimizer="adam",
+        loss="mse",
+        metrics=["mae", tf.keras.metrics.RootMeanSquaredError(name="rmse")],
+    )
 
     # FIX #1 (epochs): Set a large ceiling and let EarlyStopping decide when to stop.
     # patience=10 means training halts after 10 consecutive epochs with no val_loss
     # improvement and restores the best weights — identical strategy to main model.
     epochs = 3 if smoke_test else 100
-    callbacks = [] if smoke_test else [_make_early_stopping(keras_module, patience=10)]
+    fit_callbacks = list(callbacks or [])
+    if not smoke_test:
+        fit_callbacks.append(_make_early_stopping(keras_module, patience=10))
     model.fit(
         data.X_wave_train, data.y_train,
         epochs=epochs,
         batch_size=64,
         validation_split=0.2,
-        callbacks=callbacks,
+        callbacks=fit_callbacks,
         verbose=0,
     )
     return model.predict(data.X_wave_test, verbose=0).reshape(-1).astype("float32")
@@ -307,7 +313,7 @@ def _build_cnn_lstm(keras_module, layers_module, timesteps: int, physio_features
     return Model(inputs=[ppg_input, physio_input], outputs=final_output, name="cnn_dense_fusion")
 
 
-def run_cnn_lstm(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
+def run_cnn_lstm(data, random_state: int = 42, smoke_test: bool = False, callbacks=None) -> np.ndarray:
     tf = importlib.import_module("tensorflow")
     keras_module = importlib.import_module("tensorflow.keras")
     layers_module = importlib.import_module("tensorflow.keras.layers")
@@ -317,11 +323,17 @@ def run_cnn_lstm(data, random_state: int = 42, smoke_test: bool = False) -> np.n
         data.X_wave_train.shape[1],
         data.X_tabular_train.shape[1],
     )
-    model.compile(optimizer="adam", loss="mse", metrics=["mae"])
+    model.compile(
+        optimizer="adam",
+        loss="mse",
+        metrics=["mae", tf.keras.metrics.RootMeanSquaredError(name="rmse")],
+    )
 
     # FIX #1 (epochs): large ceiling + EarlyStopping(patience=10)
     epochs = 3 if smoke_test else 100
-    callbacks = [] if smoke_test else [_make_early_stopping(keras_module, patience=10)]
+    fit_callbacks = list(callbacks or [])
+    if not smoke_test:
+        fit_callbacks.append(_make_early_stopping(keras_module, patience=10))
     model.fit(
         # FIX #5: tabular input is now flat (physio_features,) not (1, physio_features)
         {"ppg_input": data.X_wave_train, "physio_input": data.X_tabular_train},
@@ -329,7 +341,7 @@ def run_cnn_lstm(data, random_state: int = 42, smoke_test: bool = False) -> np.n
         epochs=epochs,
         batch_size=64,
         validation_split=0.2,
-        callbacks=callbacks,
+        callbacks=fit_callbacks,
         verbose=0,
     )
     preds = model.predict(
@@ -399,7 +411,7 @@ def _build_cnn_attention(keras_module, layers_module, timesteps: int, tabular_di
     return Model(inputs=[wave_input, tab_input], outputs=output, name="cnn_attention_fusion")
 
 
-def run_cnn_attention(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
+def run_cnn_attention(data, random_state: int = 42, smoke_test: bool = False, callbacks=None) -> np.ndarray:
     tf = importlib.import_module("tensorflow")
     keras_module = importlib.import_module("tensorflow.keras")
     layers_module = importlib.import_module("tensorflow.keras.layers")
@@ -409,18 +421,24 @@ def run_cnn_attention(data, random_state: int = 42, smoke_test: bool = False) ->
         data.X_wave_train.shape[1],
         data.X_tabular_train.shape[1],
     )
-    model.compile(optimizer="adam", loss="mse", metrics=["mae"])
+    model.compile(
+        optimizer="adam",
+        loss="mse",
+        metrics=["mae", tf.keras.metrics.RootMeanSquaredError(name="rmse")],
+    )
 
     # FIX #1 (epochs): large ceiling + EarlyStopping(patience=10)
     epochs = 3 if smoke_test else 100
-    callbacks = [] if smoke_test else [_make_early_stopping(keras_module, patience=10)]
+    fit_callbacks = list(callbacks or [])
+    if not smoke_test:
+        fit_callbacks.append(_make_early_stopping(keras_module, patience=10))
     model.fit(
         {"wave_input": data.X_wave_train, "tab_input": data.X_tabular_train},
         data.y_train,
         epochs=epochs,
         batch_size=64,
         validation_split=0.2,
-        callbacks=callbacks,
+        callbacks=fit_callbacks,
         verbose=0,
     )
     preds = model.predict(
@@ -430,7 +448,7 @@ def run_cnn_attention(data, random_state: int = 42, smoke_test: bool = False) ->
     return preds.reshape(-1).astype("float32")
 
 
-def run_xgboost_cnn(data, random_state: int = 42, smoke_test: bool = False) -> np.ndarray:
+def run_xgboost_cnn(data, random_state: int = 42, smoke_test: bool = False, callbacks=None) -> np.ndarray:
     tf = importlib.import_module("tensorflow")
     keras_module = importlib.import_module("tensorflow.keras")
     layers_module = importlib.import_module("tensorflow.keras.layers")
@@ -444,17 +462,23 @@ def run_xgboost_cnn(data, random_state: int = 42, smoke_test: bool = False) -> n
     # loss surface the main model optimises.
     huber_loss = tf.keras.losses.Huber(delta=10.0)
     cnn = _build_wave_cnn(keras_module, layers_module, data.X_wave_train.shape[1])
-    cnn.compile(optimizer="adam", loss=huber_loss, metrics=["mae"])
+    cnn.compile(
+        optimizer="adam",
+        loss=huber_loss,
+        metrics=["mae", tf.keras.metrics.RootMeanSquaredError(name="rmse")],
+    )
 
     # FIX #1 (epochs): large ceiling + EarlyStopping(patience=10)
     epochs = 3 if smoke_test else 100
-    callbacks = [] if smoke_test else [_make_early_stopping(keras_module, patience=10)]
+    fit_callbacks = list(callbacks or [])
+    if not smoke_test:
+        fit_callbacks.append(_make_early_stopping(keras_module, patience=10))
     cnn.fit(
         data.X_wave_train, data.y_train,
         epochs=epochs,
         batch_size=64,
         validation_split=0.2,
-        callbacks=callbacks,
+        callbacks=fit_callbacks,
         verbose=0,
     )
 
