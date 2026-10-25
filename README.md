@@ -262,4 +262,5 @@ This project is part of academic research. Please contact the authors before reu
 
 ---
 
-*Built with ❤️ by the GlucoSense team.*
+
+
