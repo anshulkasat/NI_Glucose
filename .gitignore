@@ -1,28 +1,76 @@
-# Ignore dataset/binary files larger than 100MB
+# =========================================================
+# GlucoSense — Root .gitignore
+# =========================================================
+
+# ----- Large dataset / binary files ----------------------
 *.npy
 **/*.npy
-GlucoSense/vitaldb/dataset/cleaned_ppg_segments.npy
-GlucoSense/vitaldb/dataset/ppg_noisefiltered_segments_final_v2.npy
-GlucoSense/vitaldb/dataset/ppg_segments.npy
+vitaldb/dataset/cleaned_ppg_segments.npy
+vitaldb/dataset/ppg_noisefiltered_segments_final_v2.npy
+vitaldb/dataset/ppg_segments.npy
+vitaldb/ppg_noisefiltered_segments.npy
+vitaldb/ppg_segments.npy
+vitaldb/waveforms/
+vitaldb/*.log
 
-# Python environment and cache
+# ----- Python environment & cache ------------------------
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+.venv-wsl/
 venv/
 env/
 .ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+*.log
 
-# IDE/Editor configurations
-.vscode/
+# ----- ML artifacts (models, logs) -----------------------
+ml_models/deepfusion_model/artifacts/models/
+ml_models/deepfusion_model/artifacts/logs/
+
+# ----- Android / Gradle ----------------------------------
+frontend/.gradle/
+frontend/app/build/
+frontend/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+.navigation/
+captures/
+*.iml
 .idea/
+*.jks
+*.keystore
+.externalNativeBuild/
+.cxx/
+google-services.json
+local.properties
+gradle-app.setting
+proguard/
+
+# ----- Arduino build artifacts ---------------------------
+firmware/build/
+
+# ----- IDE / Editor configurations ----------------------
+.vscode/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 
-# OS files
+# ----- OS files ------------------------------------------
 .DS_Store
 Thumbs.db
+ehthumbs.db
+desktop.ini
+
